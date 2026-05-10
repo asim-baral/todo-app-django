@@ -1,0 +1,82 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="theme-color" content="#f4f1ea">
+	<title>Edit Task</title>
+	<link rel="stylesheet" href="{% static 'styles.css' %}">
+</head>
+<body>
+	<main class="app-shell edit-shell">
+		<section class="card edit-header">
+			<div>
+				<p class="eyebrow">Task editor</p>
+				<h1>Edit your task</h1>
+				<p class="hero-copy">
+					Update details, due date, or completion state and save when you're ready.
+				</p>
+			</div>
+			<a class="icon-btn" href="/">Back to list</a>
+		</section>
+
+		<section class="card edit-card" aria-labelledby="edit-task-title">
+			<div class="section-heading">
+				<div>
+					<p class="eyebrow">Update</p>
+					<h2 id="edit-task-title">Task details</h2>
+				</div>
+			</div>
+
+			<form action="/todo/edit/{{ task.id }}/" class="todo-form edit-form" method="post">
+				{% csrf_token %}
+
+				<label class="field field-wide">
+					<span>Task title</span>
+					<input
+						type="text"
+						name="task_name"
+						value="{{ task.task_name|default:'' }}"
+						placeholder="e.g. Finish project notes"
+						autocomplete="off"
+						required
+					>
+				</label>
+
+				<label class="field">
+					<span>Due date</span>
+					<input
+						type="datetime-local"
+						name="due_date"
+						value="{{ task.due_date|date:'Y-m-d\\TH:i' }}"
+					>
+				</label>
+
+				<label class="field field-wide">
+					<span>Notes</span>
+					<textarea
+						name="description"
+						rows="6"
+						placeholder="Add context, checklist items, or notes for this task."
+					>{{ task.description|default:'' }}</textarea>
+				</label>
+
+				<label class="status-toggle field-wide">
+					<input
+						type="checkbox"
+						name="is_completed"
+						{% if task.is_completed %}checked{% endif %}
+					>
+					<span>Mark as completed</span>
+				</label>
+
+				<div class="edit-actions field-wide">
+					<a class="icon-btn" href="/">Cancel</a>
+					<button class="primary-btn" type="submit">Save changes</button>
+				</div>
+			</form>
+		</section>
+	</main>
+</body>
+</html>

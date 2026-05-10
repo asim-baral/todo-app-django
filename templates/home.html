@@ -1,0 +1,134 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f4f1ea">
+    <title>Todo App</title>
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+</head>
+<body>
+    <main class="app-shell">
+        <section class="hero card">
+            <div>
+                <p class="eyebrow">Minimal task manager</p>
+                <h1>Stay focused on what matters.</h1>
+                <p class="hero-copy">
+                    A clean, distraction-free todo app for planning your day, tracking progress,
+                    and finishing tasks with less friction.
+                </p>
+            </div>
+
+            <div class="hero-meta">
+                <div class="meta-chip">Today</div>
+                <div class="meta-chip meta-chip-muted">Organized</div>
+            </div>
+        </section>
+
+        <section class="stats-grid" aria-label="Task summary">
+            <article class="stat-card card">
+                <span class="stat-label">Total</span>
+                <strong class="stat-value">{{ total_tasks }}</strong>
+                <span class="stat-note">Tasks in the queue</span>
+            </article>
+            <article class="stat-card card">
+                <span class="stat-label">Active</span>
+                <strong class="stat-value">{{ active_tasks }}</strong>
+                <span class="stat-note">Ready to work on</span>
+            </article>
+            <article class="stat-card card">
+                <span class="stat-label">Done</span>
+                <strong class="stat-value">{{ done_tasks }}</strong>
+                <span class="stat-note">Completed already</span>
+            </article>
+        </section>
+
+        <section class="card composer" aria-labelledby="add-task-title">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Add task</p>
+                    <h2 id="add-task-title">Capture a new task</h2>
+                </div>
+            </div>
+
+            <form action="/todo/submit/" class="todo-form" method="post">
+                {% csrf_token %}
+                <label class="field field-wide">
+                    <span>Task title</span>
+                    <input type="text" name="task_name" placeholder="e.g. Finish project notes" autocomplete="off">
+                </label>
+
+                <label class="field">
+                    <span>Due date</span>
+                    <input type="date" name="due_date">
+                </label>
+
+                <label class="field field-wide">
+                    <span>Notes</span>
+                    <textarea name="description" rows="4" placeholder="Add a short reminder, context, or checklist."></textarea>
+                </label>
+
+                <button class="primary-btn" type="submit">Add task</button>
+            </form>
+        </section>
+
+        <section class="card task-board" aria-labelledby="tasks-title">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Tasks</p>
+                    <h2 id="tasks-title">Your todo list</h2>
+                </div>
+            </div>
+
+            <div class="task-list">
+                {% for task in all_tasks %}
+                <article class="task-item {% if task.is_completed %}is-complete{% endif %}">
+                    <label class="task-check">
+                        <span>{% if task.is_completed %}✅{% else %}⬜{% endif %}</span>
+                        <!-- <span class="checkmark"></span> -->
+                    </label>
+
+                    <div class="task-body">
+                        <div class="task-topline">
+                            <h3>{{ task.task_name }}</h3>
+                            {% if task.due_date %}
+                            <div>
+                            <label class="task-date">Due:</label>
+                            <span class="task-date">{{ task.due_date }}</span>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        {% if task.description %}
+                        <p class="task-notes">{{ task.description }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="task-actions" aria-label="Task actions">
+                        {% if not task.is_completed %}
+                        <a href="/todo/mark_done/{{ task.id }}/" type="button" class="icon-btn">
+                            <span class="icon">Mark done</span>
+                        </a>
+                        {% endif %}
+                        {% if task.is_completed %}
+                        <a href="/todo/mark_open/{{ task.id }}/" type="button" class="icon-btn">
+                            <span class="icon">Mark open</span>
+                        </a>
+                        {% endif %}
+                        <a href="/todo/edit/{{ task.id }}/" type="button" class="icon-btn">Edit</a>
+                        <a href="/todo/delete/{{ task.id }}/" type="button" class="icon-btn icon-btn-danger">Delete</a>
+                    </div>
+                </article>
+                {% empty %}
+                <div class="empty-state">
+                    <div class="empty-icon">✦</div>
+                    <h3>No tasks yet</h3>
+                    <p>Add your first task above to get started.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+</body>
+</html>
